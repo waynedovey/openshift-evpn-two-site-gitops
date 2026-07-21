@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: evpn-network
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "-40"
+spec:
+  description: Two-site OpenShift EVPN-BGP network configuration
+  sourceRepos:
+    - https://github.com/YOUR-ORG/openshift-evpn-two-site-gitops.git
+  destinations:
+    - name: '*'
+      namespace: '*'
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+    - group: nmstate.io
+      kind: NodeNetworkConfigurationPolicy
+    - group: k8s.ovn.org
+      kind: VTEP
+    - group: k8s.ovn.org
+      kind: RouteAdvertisements
+    - group: k8s.ovn.org
+      kind: ClusterUserDefinedNetwork
+  namespaceResourceWhitelist:
+    - group: frrk8s.metallb.io
+      kind: FRRConfiguration
+    - group: networking.k8s.io
+      kind: NetworkPolicy

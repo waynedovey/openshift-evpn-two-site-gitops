@@ -1,0 +1,53 @@
+apiVersion: policy.open-cluster-management.io/v1
+kind: Policy
+metadata:
+  name: enable-evpn-cno
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  disabled: false
+  policy-templates:
+    - objectDefinition:
+        apiVersion: policy.open-cluster-management.io/v1
+        kind: ConfigurationPolicy
+        metadata:
+          name: enable-evpn-cno
+        spec:
+          remediationAction: enforce
+          severity: high
+          pruneObjectBehavior: None
+          object-templates:
+            - complianceType: musthave
+              objectDefinition:
+                apiVersion: operator.openshift.io/v1
+                kind: Network
+                metadata:
+                  name: cluster
+                spec:
+                  additionalRoutingCapabilities:
+                    providers:
+                      - FRR
+                  defaultNetwork:
+                    type: OVNKubernetes
+                    ovnKubernetesConfig:
+                      routeAdvertisements: Enabled
+                      gatewayConfig:
+                        routingViaHost: true
+                        ipForwarding: Global
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: enable-evpn-cno-binding
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+placementRef:
+  name: evpn-two-site
+  kind: Placement
+  apiGroup: cluster.open-cluster-management.io
+subjects:
+  - name: enable-evpn-cno
+    kind: Policy
+    apiGroup: policy.open-cluster-management.io

@@ -1,0 +1,2 @@
+Generated as a professional reference implementation for OpenShift 4.22 two-site EVPN-BGP GitOps deployment.
+Run `git log --oneline` after cloning the bundle to view repository history.

@@ -1,0 +1,15 @@
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: evpn-site-a
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
+spec:
+  numberOfClusters: 1
+  predicates:
+  - requiredClusterSelector:
+      labelSelector:
+        matchLabels:
+          telco.redhat.com/dr-group: db-evpn
+          telco.redhat.com/site: site-a

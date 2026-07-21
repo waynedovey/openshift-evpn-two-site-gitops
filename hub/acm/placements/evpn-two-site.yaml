@@ -1,0 +1,14 @@
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: evpn-two-site
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
+spec:
+  numberOfClusters: 2
+  predicates:
+  - requiredClusterSelector:
+      labelSelector:
+        matchLabels:
+          telco.redhat.com/dr-group: db-evpn

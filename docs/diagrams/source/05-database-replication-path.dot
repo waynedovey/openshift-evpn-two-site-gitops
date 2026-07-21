@@ -1,0 +1,17 @@
+digraph G {
+  graph [bgcolor="white", rankdir=TB, splines=ortho, pad=0.35, nodesep=0.5, ranksep=0.65, fontname="Red Hat Display", labelloc=t, label="Database replication uses the EVPN UDN as transport — not as the database failover authority", fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#F5F5F5", color="#4D4D4D", fontname="Red Hat Display", fontsize=11, margin="0.16,0.10"];
+  edge [color="#4D4D4D", penwidth=1.6, arrowsize=0.75, fontname="Red Hat Display", fontsize=9];
+  m [label="RHACM / automation plane\nPlacement • policy • runbooks\nOutside the replication data path", fillcolor="#FFF0F0", color="#EE0000"];
+  q [label="Optional third voter / witness\nDatabase-specific quorum and fencing", fillcolor="#FFF0F0", color="#EE0000"];
+  a [label="Site A database primary\nLocal storage + local HA", fillcolor="#E8F4FF", color="#0066CC"];
+  au [label="Site A EVPN UDN\n10.60.0.0/16"];
+  vrf [label="Dedicated tenant IP-VRF\nVNI 10600 • RT 65000:10600\nQoS • MTU • resilient DCI", shape=box3d, fillcolor="#FFF7D6", color="#D6A800"];
+  bu [label="Site B EVPN UDN\n10.61.0.0/16"];
+  b [label="Site B database standby\nLocal storage + local HA", fillcolor="#E8F4FF", color="#0066CC"];
+  { rank=same; m; q; }
+  { rank=same; a; au; vrf; bu; b; }
+  a -> au -> vrf -> bu -> b [color="#EE0000", penwidth=2.4, label="DB-native asynchronous transaction-log replication"];
+  m -> a [style=dashed]; m -> b [style=dashed];
+  q -> a [style=dashed]; q -> b [style=dashed];
+}

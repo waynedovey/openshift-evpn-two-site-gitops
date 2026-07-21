@@ -1,0 +1,21 @@
+apiVersion: frrk8s.metallb.io/v1beta1
+kind: FRRConfiguration
+metadata:
+  name: db-evpn-underlay
+  namespace: openshift-frr-k8s
+  labels:
+    app.kubernetes.io/part-of: openshift-evpn-two-site
+    telco.redhat.com/site: site-a
+    fabric: db-evpn
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
+spec:
+  nodeSelector: {}
+  bgp:
+    routers:
+    - asn: 65101
+      neighbors:
+      - address: 172.16.10.2
+        asn: 65000
+      - address: 172.16.10.3
+        asn: 65000

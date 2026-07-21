@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- 00-namespace.yaml
+- 10-nncp-01-ocp-b-master-0-example-com.yaml
+- 10-nncp-02-ocp-b-master-1-example-com.yaml
+- 10-nncp-03-ocp-b-master-2-example-com.yaml
+- 10-nncp-04-ocp-b-worker-0-example-com.yaml
+- 10-nncp-05-ocp-b-worker-1-example-com.yaml
+- 10-nncp-06-ocp-b-worker-2-example-com.yaml
+- 20-frrconfiguration.yaml
+- 21-vtep.yaml
+- 30-routeadvertisements.yaml
+- 40-cudn.yaml
+commonLabels:
+  gitops.telco.redhat.com/managed-by: openshift-gitops

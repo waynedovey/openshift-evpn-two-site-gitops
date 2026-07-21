@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: evpn-site-b
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - clusterDecisionResource:
+        configMapRef: acm-placement
+        labelSelector:
+          matchLabels:
+            cluster.open-cluster-management.io/placement: evpn-site-b
+        requeueAfterSeconds: 30
+  template:
+    metadata:
+      name: 'evpn-site-b-{{.name}}'
+      labels:
+        telco.redhat.com/site: site-b
+        telco.redhat.com/dr-group: db-evpn
+    spec:
+      project: evpn-network
+      source:
+        repoURL: https://github.com/YOUR-ORG/openshift-evpn-two-site-gitops.git
+        targetRevision: main
+        path: sites/site-b
+      destination:
+        name: '{{.name}}'
+        namespace: default
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        retry:
+          limit: 10
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 5m
+        syncOptions:
+          - ApplyOutOfSyncOnly=true
+          - PruneLast=true
+          - RespectIgnoreDifferences=true
+          - ServerSideApply=true
+          - SkipDryRunOnMissingResource=true

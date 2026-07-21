@@ -1,0 +1,13 @@
+apiVersion: k8s.ovn.org/v1
+kind: VTEP
+metadata:
+  name: db-vtep
+  labels:
+    app.kubernetes.io/part-of: openshift-evpn-two-site
+    telco.redhat.com/site: site-b
+  annotations:
+    argocd.argoproj.io/sync-wave: '0'
+spec:
+  mode: Unmanaged
+  cidrs:
+  - 10.255.2.0/24

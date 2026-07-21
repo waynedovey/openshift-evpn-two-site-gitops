@@ -1,0 +1,33 @@
+digraph G {
+  graph [bgcolor="white", rankdir=TB, splines=ortho, pad=0.35, nodesep=0.45, ranksep=0.65, fontname="Red Hat Display", labelloc=t, label="EVPN Type 5 control-plane and VXLAN data-plane flow", fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#F5F5F5", color="#4D4D4D", fontname="Red Hat Display", fontsize=10, margin="0.14,0.09"];
+  edge [color="#4D4D4D", penwidth=1.5, arrowsize=0.7, fontname="Red Hat Display", fontsize=9];
+
+  subgraph cluster_a {
+    label="Site A — route originates"; color="#0066CC"; penwidth=2; style="rounded";
+    pa [label="DB pod\n10.60.3.20", fillcolor="#E8F4FF"];
+    ova [label="OVN logical router\nper-node 10.60.3.0/24"];
+    fra [label="FRR-K8s\nType 5 prefix NLRI\nVTEP next hop 10.255.1.14"];
+    la [label="Leaf A\nimports RT 65000:10600"];
+    { rank=same; pa; ova; fra; la; }
+    pa -> ova [label="packet"];
+    ova -> fra [label="host routing"];
+    fra -> la [label="MP-BGP EVPN"];
+  }
+
+  rr [label="EVPN route reflectors / DCI\nPropagate Type 5 route in tenant VPN\nResolve remote VTEP through underlay", shape=box3d, fillcolor="#FFF7D6", color="#D6A800", penwidth=2];
+
+  subgraph cluster_b {
+    label="Site B — route is consumed"; color="#0066CC"; penwidth=2; style="rounded";
+    lb [label="Leaf B\nimports RT 65000:10600"];
+    frb [label="FRR-K8s\nremote Type 5 route"];
+    ovb [label="OVN logical router\nremote prefix reachability"];
+    pb [label="DB pod\n10.61.4.25", fillcolor="#E8F4FF"];
+    { rank=same; lb; frb; ovb; pb; }
+    lb -> frb [label="VXLAN to VTEP"];
+    frb -> ovb -> pb;
+  }
+
+  la -> rr [label="RT export"];
+  rr -> lb [label="RT import"];
+}

@@ -1,0 +1,28 @@
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: db-repl-net
+  labels:
+    app.kubernetes.io/part-of: openshift-evpn-two-site
+    telco.redhat.com/site: site-b
+    evpn.redhat.com/enabled: 'true'
+  annotations:
+    argocd.argoproj.io/sync-wave: '20'
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: db-replication
+  network:
+    topology: Layer3
+    layer3:
+      role: Primary
+      mtu: 8900
+      subnets:
+      - cidr: 10.61.0.0/16
+        hostSubnet: 24
+    transport: EVPN
+    evpn:
+      vtep: db-vtep
+      ipVRF:
+        vni: 10600
+        routeTarget: 65000:10600

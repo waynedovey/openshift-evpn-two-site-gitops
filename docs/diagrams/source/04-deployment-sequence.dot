@@ -1,0 +1,13 @@
+digraph G {
+  graph [bgcolor="white", rankdir=TB, splines=ortho, pad=0.35, nodesep=0.45, ranksep=0.5, fontname="Red Hat Display", labelloc=t, label="GitOps deployment and convergence sequence", fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#F5F5F5", color="#4D4D4D", fontname="Red Hat Display", fontsize=10, margin="0.16,0.10"];
+  edge [color="#4D4D4D", penwidth=1.5, arrowsize=0.7, fontname="Red Hat Display", fontsize=9];
+  p1 [label="1. RHACM governance\nInstall Kubernetes NMState\nEnable CNO FRR + route advertisements", fillcolor="#FFF0F0", color="#EE0000"];
+  p2 [label="2. Operator convergence\nNMState available • FRR-K8s deployed\nRequired APIs and controllers ready"];
+  p3 [label="3. Argo sync wave −10\nSix NNCPs create stable /32 VTEP loopbacks"];
+  p4 [label="4. Argo sync wave 0\nFRRConfiguration + VTEP\nRedundant local fabric peering"];
+  p5 [label="5. Argo sync wave 10\nRouteAdvertisements binds FRR sessions\nto the labeled EVPN CUDN"];
+  p6 [label="6. Argo sync wave 20\nLayer 3 primary CUDN accepted\nPer-node pod prefixes advertised"];
+  p7 [label="7. Production acceptance\nRoutes • MTU • throughput • failure convergence\nDatabase lag + fencing tests", fillcolor="#E8F4FF", color="#0066CC"];
+  p1 -> p2 -> p3 -> p4 -> p5 -> p6 -> p7;
+}

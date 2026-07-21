@@ -1,0 +1,25 @@
+apiVersion: k8s.ovn.org/v1
+kind: RouteAdvertisements
+metadata:
+  name: db-evpn-routes
+  labels:
+    app.kubernetes.io/part-of: openshift-evpn-two-site
+    telco.redhat.com/site: site-a
+  annotations:
+    argocd.argoproj.io/sync-wave: '10'
+spec:
+  targetVRF: auto
+  advertisements:
+  - PodNetwork
+  nodeSelector: {}
+  frrConfigurationSelector:
+    matchLabels:
+      fabric: db-evpn
+      telco.redhat.com/site: site-a
+  networkSelectors:
+  - networkSelectionType: ClusterUserDefinedNetworks
+    clusterUserDefinedNetworkSelector:
+      networkSelector:
+        matchLabels:
+          evpn.redhat.com/enabled: 'true'
+          telco.redhat.com/site: site-a

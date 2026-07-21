@@ -1,0 +1,34 @@
+digraph G {
+  graph [bgcolor="white", rankdir=TB, splines=ortho, pad=0.35, nodesep=0.5, ranksep=0.65, fontname="Red Hat Display", labelloc=t, label="Two-site OpenShift 4.22 EVPN-BGP database replication architecture", fontsize=18];
+  node [shape=box, style="rounded,filled", fillcolor="#F5F5F5", color="#4D4D4D", fontname="Red Hat Display", fontsize=11, margin="0.16,0.10"];
+  edge [color="#4D4D4D", penwidth=1.6, arrowsize=0.75, fontname="Red Hat Display", fontsize=9];
+
+  hub [label="Third site / cloud management plane\nRHACM 2.17 • OpenShift GitOps / Argo CD\nPlacements • Governance policies • GitOpsCluster", fillcolor="#FFF0F0", color="#EE0000", penwidth=2];
+
+  subgraph cluster_a {
+    label="Site A — OpenShift 4.22 — 6 nodes"; color="#0066CC"; penwidth=2; style="rounded";
+    a_db [label="Database primary + local HA\nPrimary UDN: 10.60.0.0/16", fillcolor="#E8F4FF", color="#0066CC"];
+    a_ovn [label="OVN-Kubernetes\nLayer 3 primary CUDN"];
+    a_frr [label="FRR-K8s on 6 nodes\nASN 65101\nVTEPs 10.255.1.11–16"];
+    a_leaf [label="Leaf A1 / A2\nEVPN fabric ASN 65000", fillcolor="#E8F4FF"];
+    a_db -> a_ovn -> a_frr -> a_leaf;
+  }
+
+  dci [label="EVPN DCI / tenant IP-VRF\nL3 VNI 10600 • RT 65000:10600\nEVPN Type 5 • VXLAN UDP 4789", shape=box3d, fillcolor="#FFF7D6", color="#D6A800", penwidth=2];
+
+  subgraph cluster_b {
+    label="Site B — OpenShift 4.22 — 6 nodes"; color="#0066CC"; penwidth=2; style="rounded";
+    b_leaf [label="Leaf B1 / B2\nEVPN fabric ASN 65000", fillcolor="#E8F4FF"];
+    b_frr [label="FRR-K8s on 6 nodes\nASN 65102\nVTEPs 10.255.2.11–16"];
+    b_ovn [label="OVN-Kubernetes\nLayer 3 primary CUDN"];
+    b_db [label="Database standby + local HA\nPrimary UDN: 10.61.0.0/16", fillcolor="#E8F4FF", color="#0066CC"];
+    b_leaf -> b_frr -> b_ovn -> b_db;
+  }
+
+  { rank=same; a_leaf; dci; b_leaf; }
+  a_leaf -> dci [label="MP-BGP EVPN"];
+  dci -> b_leaf [label="MP-BGP EVPN"];
+  hub -> a_ovn [style=dashed, color="#EE0000", label="GitOps + policy"];
+  hub -> b_ovn [style=dashed, color="#EE0000", label="GitOps + policy"];
+  a_db -> b_db [color="#EE0000", penwidth=2.6, label="DB-native transaction-log replication", constraint=false];
+}

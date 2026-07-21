@@ -1,0 +1,23 @@
+digraph G {
+  graph [bgcolor="white", rankdir=TB, splines=ortho, pad=0.3, nodesep=0.5, ranksep=0.6, fontname="Red Hat Display"];
+  node [shape=box, style="rounded,filled", fillcolor="#F5F5F5", color="#4D4D4D", fontname="Red Hat Display", fontsize=11];
+  edge [color="#4D4D4D", penwidth=1.5, arrowsize=0.7, fontname="Red Hat Display", fontsize=9];
+  git [label="GitHub repository\nInventory → rendered site manifests\nPull request + CODEOWNERS", fillcolor="#FFF7D6", color="#D6A800"];
+  argo [label="OpenShift GitOps on RHACM hub\nRoot Application + ApplicationSets", fillcolor="#FFF0F0", color="#EE0000"];
+  placement [label="RHACM Placement decisions\nevpn-two-site • evpn-site-a • evpn-site-b", fillcolor="#E8F4FF", color="#0066CC"];
+  goc [label="GitOpsCluster\nRegisters selected clusters with Argo CD", fillcolor="#E8F4FF", color="#0066CC"];
+  policy [label="RHACM Governance\nInstall NMState • configure CNO", fillcolor="#E8F4FF", color="#0066CC"];
+  appa [label="ApplicationSet: Site A\npath sites/site-a"];
+  appb [label="ApplicationSet: Site B\npath sites/site-b"];
+  ca [label="Managed cluster: Site A\n6 nodes"];
+  cb [label="Managed cluster: Site B\n6 nodes"];
+  git -> argo;
+  placement -> goc;
+  placement -> policy;
+  argo -> placement [label="applies hub resources"];
+  goc -> appa; goc -> appb;
+  argo -> appa; argo -> appb;
+  appa -> ca [label="central push reconciliation"];
+  appb -> cb [label="central push reconciliation"];
+  policy -> ca [style=dashed]; policy -> cb [style=dashed];
+}

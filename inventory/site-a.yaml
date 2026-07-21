@@ -1,0 +1,42 @@
+site: site-a
+clusterName: ocp-site-a
+clusterLabels:
+  telco.redhat.com/site: site-a
+  telco.redhat.com/dr-group: db-evpn
+network:
+  namespace: db-replication
+  cudnName: db-repl-net
+  podCidr: 10.60.0.0/16
+  hostSubnet: 24
+  mtu: 8900
+  vtepName: db-vtep
+  vtepInterface: evpn-vtep0
+  vtepCidr: 10.255.1.0/24
+  vni: 10600
+  routeTarget: 65000:10600
+bgp:
+  localAsn: 65101
+  peers:
+  - address: 172.16.10.2
+    asn: 65000
+  - address: 172.16.10.3
+    asn: 65000
+nodes:
+- hostname: ocp-a-master-0.example.com
+  role: control-plane
+  vtepIp: 10.255.1.11
+- hostname: ocp-a-master-1.example.com
+  role: control-plane
+  vtepIp: 10.255.1.12
+- hostname: ocp-a-master-2.example.com
+  role: control-plane
+  vtepIp: 10.255.1.13
+- hostname: ocp-a-worker-0.example.com
+  role: worker
+  vtepIp: 10.255.1.14
+- hostname: ocp-a-worker-1.example.com
+  role: worker
+  vtepIp: 10.255.1.15
+- hostname: ocp-a-worker-2.example.com
+  role: worker
+  vtepIp: 10.255.1.16

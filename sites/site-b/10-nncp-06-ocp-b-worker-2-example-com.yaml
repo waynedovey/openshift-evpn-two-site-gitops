@@ -1,0 +1,26 @@
+apiVersion: nmstate.io/v1
+kind: NodeNetworkConfigurationPolicy
+metadata:
+  name: vtep-ocp-b-worker-2-example-com
+  labels:
+    app.kubernetes.io/part-of: openshift-evpn-two-site
+    telco.redhat.com/site: site-b
+  annotations:
+    argocd.argoproj.io/sync-wave: '-10'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ocp-b-worker-2.example.com
+  desiredState:
+    interfaces:
+    - name: evpn-vtep0
+      description: EVPN unmanaged VTEP loopback for site-b
+      type: dummy
+      state: up
+      ipv4:
+        enabled: true
+        dhcp: false
+        address:
+        - ip: 10.255.2.16
+          prefix-length: 32
+      ipv6:
+        enabled: false
